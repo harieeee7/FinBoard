@@ -16,7 +16,7 @@ const StockPriceWidget: React.FC<StockPriceWidgetProps> = ({ widget, onRemove })
   const [error, setError] = useState<string | null>(null);
   const { configs } = useAPIStore();
 
-  const fetchData = async () => {
+  const fetchData = async (forceFresh = false) => {
     setIsLoading(true);
     setError(null);
 
@@ -43,27 +43,36 @@ const StockPriceWidget: React.FC<StockPriceWidgetProps> = ({ widget, onRemove })
 
       if (providerToUse === 'alphavantage') {
         const service = new AlphaVantageService(config);
+        // Force bypassing cache by clearing internal cache on refresh
+        if (forceFresh) (service as any).clearCache?.();
         stockQuote = await service.getStockQuote(symbol);
       } else if (providerToUse === 'finnhub') {
         const service = new FinnhubService(config);
+        if (forceFresh) (service as any).clearCache?.();
         stockQuote = await service.getStockQuote(symbol);
       } else if ((providerToUse as any) === 'twelvedata') {
         const service = new TwelveDataService(config);
+        if (forceFresh) (service as any).clearCache?.();
         stockQuote = await service.getStockQuote(symbol);
       } else if ((providerToUse as any) === 'fmp') {
         const service = new FMPService(config);
+        if (forceFresh) (service as any).clearCache?.();
         stockQuote = await service.getStockQuote(symbol);
       } else if ((providerToUse as any) === 'iex') {
         const service = new IEXCloudService(config);
+        if (forceFresh) (service as any).clearCache?.();
         stockQuote = await service.getStockQuote(symbol);
       } else if ((providerToUse as any) === 'polygon') {
         const service = new PolygonService(config);
+        if (forceFresh) (service as any).clearCache?.();
         stockQuote = await service.getStockQuote(symbol);
       } else if ((providerToUse as any) === 'marketstack') {
         const service = new MarketStackService(config);
+        if (forceFresh) (service as any).clearCache?.();
         stockQuote = await service.getStockQuote(symbol);
       } else if ((providerToUse as any) === 'tiingo') {
         const service = new TiingoService(config);
+        if (forceFresh) (service as any).clearCache?.();
         stockQuote = await service.getStockQuote(symbol);
       }
 
@@ -82,11 +91,11 @@ const StockPriceWidget: React.FC<StockPriceWidgetProps> = ({ widget, onRemove })
   };
 
   useEffect(() => {
-    fetchData();
+    fetchData(true);
     // Set up auto-refresh if specified and we don't have a config error
     let interval: ReturnType<typeof setInterval> | undefined;
     if (widget.refreshInterval) {
-      interval = setInterval(fetchData, widget.refreshInterval * 1000);
+      interval = setInterval(() => fetchData(true), widget.refreshInterval * 1000);
     }
     return () => {
       if (interval) clearInterval(interval);
@@ -112,7 +121,7 @@ const StockPriceWidget: React.FC<StockPriceWidgetProps> = ({ widget, onRemove })
     <WidgetContainer
       widget={widget}
       onRemove={onRemove}
-      onRefresh={fetchData}
+      onRefresh={() => fetchData(true)}
       loading={isLoading}
       error={error || undefined}
     >

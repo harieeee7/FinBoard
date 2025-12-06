@@ -125,7 +125,10 @@ class APIService {
       const keyParamName = (this.config as any).keyParamName || 'apikey';
       const requestParams = {
         ...params,
+        // Add API key with configurable parameter name
         [keyParamName]: this.config.apiKey,
+        // Cache-buster to encourage fresh data from providers during auto-refresh
+        _ts: useCache ? undefined : Date.now(),
       } as Record<string, any>;
 
       const response = await this.axiosInstance.get<T>(endpoint, {
